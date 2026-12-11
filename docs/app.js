@@ -17,27 +17,30 @@ const snowBackground=new Image();
 
 function paintBackground(){
   if(!snowBackground.naturalWidth) return;
-  const width=land.width=sky.clientWidth;
-  const height=land.height=sky.clientHeight;
+  const density=window.devicePixelRatio || 1;
+  const width=land.width=Math.round(sky.clientWidth*density);
+  const height=land.height=Math.round(sky.clientHeight*density);
   const ctx=land.getContext('2d');
-  const tileWidth=Math.max(1,Math.round(height*snowBackground.naturalWidth/snowBackground.naturalHeight));
-  const centerLeft=Math.floor((width-tileWidth)/2);
-  const firstTile=Math.floor(-centerLeft/tileWidth);
-  const lastTile=Math.ceil((width-centerLeft)/tileWidth);
+  const ratio=snowBackground.naturalWidth/snowBackground.naturalHeight;
+  const narrow=sky.clientWidth<=600;
+  const tileWidth=Math.max(1,Math.round(narrow ? Math.min(width,height*ratio) : height*ratio));
+  const tileHeight=narrow ? Math.max(1,Math.round(tileWidth/ratio)) : height;
+  const left=Math.floor((width-tileWidth)/2);
+  const firstColumn=Math.floor(-left/tileWidth);
+  const lastColumn=Math.ceil((width-left)/tileWidth);
+  const rows=Math.ceil(height/tileHeight);
   ctx.imageSmoothingEnabled=false;
 
-  // Alternate the orientation so neighboring snowbanks and paths share an edge.
-  for(let tile=firstTile;tile<lastTile;tile++){
-    const left=centerLeft+tile*tileWidth;
-    ctx.save();
-    if(tile%2!==0){
-      ctx.translate(left+tileWidth,0);
-      ctx.scale(-1,1);
-    }else{
-      ctx.translate(left,0);
+  // Reflect adjacent tiles so the snow and ice meet at the viewport edges.
+  for(let row=0;row<rows;row++){
+    for(let column=firstColumn;column<lastColumn;column++){
+      const flipX=column%2!==0, flipY=row%2!==0;
+      ctx.save();
+      ctx.translate(left+column*tileWidth+(flipX?tileWidth:0),row*tileHeight+(flipY?tileHeight:0));
+      ctx.scale(flipX?-1:1,flipY?-1:1);
+      ctx.drawImage(snowBackground,0,0,tileWidth,tileHeight);
+      ctx.restore();
     }
-    ctx.drawImage(snowBackground,0,0,tileWidth,height);
-    ctx.restore();
   }
 }
 

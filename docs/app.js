@@ -17,13 +17,13 @@ const snowBackground=new Image();
 
 function paintBackground(){
   if(!snowBackground.naturalWidth) return;
-  const density=window.devicePixelRatio || 1;
+  const density=Math.min(window.devicePixelRatio || 1,3);
   const width=land.width=Math.round(sky.clientWidth*density);
   const height=land.height=Math.round(sky.clientHeight*density);
   const ctx=land.getContext('2d');
   const ratio=snowBackground.naturalWidth/snowBackground.naturalHeight;
   const narrow=sky.clientWidth<=600;
-  const tileWidth=Math.max(1,Math.round(narrow ? Math.min(width*.78,height*ratio) : height*ratio));
+  const tileWidth=Math.max(1,Math.round(narrow ? Math.min(width*1.18,height*ratio) : height*ratio));
   const tileHeight=narrow ? Math.max(1,Math.round(tileWidth/ratio)) : height;
   const left=Math.floor((width-tileWidth)/2);
   const firstColumn=Math.floor(-left/tileWidth);

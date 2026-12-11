@@ -23,7 +23,7 @@ function paintBackground(){
   const ctx=land.getContext('2d');
   const ratio=snowBackground.naturalWidth/snowBackground.naturalHeight;
   const narrow=sky.clientWidth<=600;
-  const tileWidth=Math.max(1,Math.round(narrow ? Math.min(width,height*ratio) : height*ratio));
+  const tileWidth=Math.max(1,Math.round(narrow ? Math.min(width*.78,height*ratio) : height*ratio));
   const tileHeight=narrow ? Math.max(1,Math.round(tileWidth/ratio)) : height;
   const left=Math.floor((width-tileWidth)/2);
   const firstColumn=Math.floor(-left/tileWidth);
@@ -99,7 +99,7 @@ function paintFlake(canvas){
 }
 
 const flakes=[];
-const lanes=[0,3,1,4,2];
+const lanes=[0,5,2,7,4,1,6,3];
 let lane=0, clock=0, last=0, next=0, center=0, drag=null, catchingEnabled=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function moveCatcher(x){
@@ -141,8 +141,8 @@ function animate(now){
   last=now;
   if(!note.open){
     clock+=dt;
-    const speed=sky.clientHeight/(reduced.matches?9:7);
-    if(clock>=next && flakes.length<5){spawn();next=clock+2.15;}
+    const speed=sky.clientHeight/(reduced.matches?8.2:6.3);
+    if(clock>=next && flakes.length<8){spawn();next=clock+.92;}
     for(const flake of [...flakes]){
       flake.y+=speed*dt;
       flake.x=sky.clientWidth*flake.position;

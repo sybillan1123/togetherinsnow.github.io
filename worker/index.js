@@ -40,6 +40,6 @@ export function createWorker(assets) {
       } catch { return json({error:'Storage unavailable'},503); }
     }
     const asset=Object.hasOwn(assets,url.pathname) && assets[url.pathname];
-    return asset?new Response(asset[1],{headers:{'Content-Type':asset[0],'X-Content-Type-Options':'nosniff'}}):new Response('Not found',{status:404});
+    return asset?new Response(asset[0]==="image/jpeg"?Uint8Array.from(atob(asset[1]),character=>character.charCodeAt(0)):asset[1],{headers:{'Content-Type':asset[0],'X-Content-Type-Options':'nosniff'}}):new Response('Not found',{status:404});
   }};
 }
